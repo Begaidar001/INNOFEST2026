@@ -101,7 +101,15 @@ export default function DiaperSection({
           <button
             className="btn b"
             onClick={() => {
-              if (!diaper) return;
+              if (!diaper) {
+                setDiaper({
+                  total: +totalIn || 40,
+                  hrs: +hrsIn || 3,
+                  t0: Date.now(),
+                  used: 1,
+                });
+                return;
+              }
               setDiaper({ ...diaper, used: diaper.used + 1, t0: Date.now() });
             }}
           >

@@ -142,12 +142,15 @@ export function shrinkImage(file: File, cb: (dataUrl: string) => void): void {
   r.onload = () => {
     const im = new Image();
     im.onload = () => {
-      const s = Math.min(1, 480 / Math.max(im.width, im.height));
+      const s = Math.min(1, 360 / Math.max(im.width, im.height));
       const c = document.createElement('canvas');
-      c.width = im.width * s;
-      c.height = im.height * s;
+      c.width = Math.max(1, Math.round(im.width * s));
+      c.height = Math.max(1, Math.round(im.height * s));
       c.getContext('2d')?.drawImage(im, 0, 0, c.width, c.height);
-      cb(c.toDataURL('image/jpeg', 0.75));
+      cb(c.toDataURL('image/jpeg', 0.65));
+    };
+    im.onerror = () => {
+      if (typeof r.result === 'string') cb(r.result);
     };
     im.src = String(r.result || '');
   };

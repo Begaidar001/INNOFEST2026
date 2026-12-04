@@ -15,6 +15,44 @@ export const DEFAULT_PRODUCTS: MarketProduct[] = [
   ['Бала киімі (боди)', 'Детское боди', 5200, 'kC5'],
 ];
 
+interface NearbyStore {
+  id: string;
+  name: string;
+  address: string;
+  dist: string;
+  hours: string;
+  rating: string;
+}
+
+const NEARBY_STORES: NearbyStore[] = [
+  {
+    id: 'st1',
+    name: 'Ана мен Бала Маркет (24/7)',
+    address: 'Тәуелсіздік даңғ., 14',
+    dist: '0.4 км',
+    hours: '24/7',
+    rating: '4.9 ★',
+  },
+  {
+    id: 'st2',
+    name: 'BabyCare & Аптека',
+    address: 'Қабанбай батыр, 28',
+    dist: '1.1 км',
+    hours: '09:00–23:00',
+    rating: '4.8 ★',
+  },
+  {
+    id: 'st3',
+    name: 'Сәби Әлемі (Ана тауарлары)',
+    address: 'Достық көш., 5',
+    dist: '1.8 км',
+    hours: '10:00–22:00',
+    rating: '4.7 ★',
+  },
+];
+
+const CITIES = ['Астана', 'Алматы', 'Шымкент', 'Қарағанды', 'Ақтөбе', 'Түркістан', 'Ауыл / Село'];
+
 function DefaultProductArt({ index }: { index: number }) {
   const configs = [
     { bg: '#E0F2FE', fg: '#0284C7', label: '3', emoji: '🧷' },
@@ -64,6 +102,8 @@ interface OrderRecord {
   date: string;
   total: number;
   itemsCount: number;
+  city: string;
+  storeName: string;
   address: string;
   cardLast4: string;
 }
@@ -92,6 +132,14 @@ export default function MarketSection({
   const [fav, setFav] = useState<Set<number>>(new Set());
   const [orderDone, setOrderDone] = useState(false);
   const [orders, setOrders] = useState<OrderRecord[]>([]);
+
+  // Geolocation & 2GIS nearby stores
+  const [city, setCity] = useState('Астана');
+  const [villageName, setVillageName] = useState('');
+  const [geoLabel, setGeoLabel] = useState('');
+  const [geoLoading, setGeoLoading] = useState(false);
+  const [selectedStore, setSelectedStore] = useState<NearbyStore>(NEARBY_STORES[0]);
+
   const [oname, setOname] = useState('');
   const [ophone, setOphone] = useState('');
   const [oadr, setOadr] = useState('');
@@ -109,6 +157,28 @@ export default function MarketSection({
   const allProducts = [...DEFAULT_PRODUCTS, ...customProducts];
   const cats = ['all', 'kC1', 'kC2', 'kC3', 'kC4', 'kC5'];
   const nm = (p: MarketProduct) => (lang === 'kk' ? p[0] : p[1]);
+
+  const detectLocation = () => {
+    setGeoLoading(true);
+    if (typeof navigator !== 'undefined' && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          setGeoLabel(
+            `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)} (${city})`
+          );
+          setGeoLoading(false);
+        },
+        () => {
+          setGeoLabel(`${city} — жақын аймақ (2ГИС)`);
+          setGeoLoading(false);
+        },
+        { timeout: 3500 }
+      );
+    } else {
+      setGeoLabel(`${city} — жақын аймақ (2ГИС)`);
+      setGeoLoading(false);
+    }
+  };
 
   const toggleFav = (i: number) => {
     const next = new Set(fav);
@@ -142,14 +212,20 @@ export default function MarketSection({
   const handleOrder = () => {
     setCardErr('');
     if (!oname.trim() || !ophone.trim() || !oadr.trim()) {
-      setCardErr(lang === 'kk' ? 'Атыңызды, телефон мен мекенжайды толтырыңыз' : 'Заполните имя, телефон и адрес');
+      setCardErr(
+        lang === 'kk' ? 'Атыңызды, телефон мен мекенжайды толтырыңыз' : 'Заполните имя, телефон и адрес'
+      );
       return;
     }
     const digits = cardNum.replace(/\D/g, '');
     if (digits.length < 16 || cardExp.length < 5 || cardCvv.length < 3) {
-      setCardErr(lang === 'kk' ? 'Банк картасының деректерін дұрыс енгізіңіз' : 'Введите корректные данные карты');
+      setCardErr(
+        lang === 'kk' ? 'Банк картасының деректерін дұрыс енгізіңіз' : 'Введите корректные данные карты'
+      );
       return;
     }
+    const fullPlace =
+      city === 'Ауыл / Село' && villageName.trim() ? `${villageName.trim()} ауылы` : city;
     const itemsCount = Object.values(cart).reduce((a, b) => a + b, 0);
     setOrders((prev) => [
       {
@@ -157,6 +233,8 @@ export default function MarketSection({
         date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         total: cartTotal,
         itemsCount,
+        city: fullPlace,
+        storeName: selectedStore.name,
         address: oadr.trim(),
         cardLast4: digits.slice(-4),
       },
@@ -193,6 +271,104 @@ export default function MarketSection({
 
   return (
     <>
+      {/* 2GIS / Nearby Baby & Mother Stores Card */}
+      <div className="card">
+        <div className="row" style={{ marginTop: 0, justifyContent: 'space-between', marginBottom: 8 }}>
+          <h2 style={{ margin: 0 }}>
+            {lang === 'kk' ? '📍 Жақын маңдағы ана мен бала дүкендері (2ГИС)' : '📍 Магазины для мамы и малыша рядом (2ГИС)'}
+          </h2>
+          <button className="btn b" onClick={detectLocation} disabled={geoLoading}>
+            {geoLoading
+              ? lang === 'kk'
+                ? 'Анықталуда...'
+                : 'Определяю...'
+              : lang === 'kk'
+                ? '📍 Геолокацияны қосу'
+                : '📍 Определить рядом'}
+          </button>
+        </div>
+
+        <div className="grid" style={{ marginBottom: 10 }}>
+          <div>
+            <label>{lang === 'kk' ? 'Қала / Ауыл' : 'Город / Село'}</label>
+            <select value={city} onChange={(e) => setCity(e.target.value)}>
+              {CITIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+          </div>
+          {city === 'Ауыл / Село' && (
+            <div>
+              <label>{lang === 'kk' ? 'Ауыл атауы' : 'Название села'}</label>
+              <input
+                value={villageName}
+                onChange={(e) => setVillageName(e.target.value)}
+                placeholder={lang === 'kk' ? 'Мысалы: Қосшы' : 'Например: Косшы'}
+              />
+            </div>
+          )}
+        </div>
+
+        {geoLabel && (
+          <div className="mute" style={{ marginBottom: 8, fontWeight: 700, color: 'var(--ok)' }}>
+            ✓ {geoLabel}
+          </div>
+        )}
+
+        <div className="grid">
+          {NEARBY_STORES.map((st) => {
+            const isSel = selectedStore.id === st.id;
+            return (
+              <div
+                key={st.id}
+                className="card"
+                style={{
+                  margin: 0,
+                  padding: 12,
+                  border: isSel ? '2px solid var(--pink)' : '2px solid var(--line)',
+                  background: isSel ? '#FFF6FA' : '#F7FBFF',
+                }}
+              >
+                <div style={{ fontWeight: 800, fontSize: 15 }}>{st.name}</div>
+                <div className="mute" style={{ fontSize: 13 }}>
+                  {st.address} · <b>{st.dist}</b>
+                </div>
+                <div className="mute" style={{ fontSize: 12, marginTop: 2 }}>
+                  {st.hours} · {st.rating}
+                </div>
+                <div className="row" style={{ marginTop: 8 }}>
+                  <button
+                    className={isSel ? 'btn' : 'btn g'}
+                    style={{ padding: '6px 12px', fontSize: 12 }}
+                    onClick={() => setSelectedStore(st)}
+                  >
+                    {isSel
+                      ? lang === 'kk'
+                        ? '✓ Таңдалды'
+                        : '✓ Выбран'
+                      : lang === 'kk'
+                        ? 'Таңдау'
+                        : 'Выбрать'}
+                  </button>
+                  <a
+                    href={`https://2gis.kz/search/${encodeURIComponent(`${city} ${st.name}`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn b"
+                    style={{ padding: '6px 12px', fontSize: 12, textDecoration: 'none' }}
+                  >
+                    2ГИС ↗
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Products Grid */}
       <div className="card">
         <div className="row" style={{ marginTop: 0, justifyContent: 'space-between', marginBottom: 8 }}>
           <h2 style={{ margin: 0 }}>{tr('mT')}</h2>
@@ -242,6 +418,7 @@ export default function MarketSection({
         </div>
       </div>
 
+      {/* Cart & Checkout with City/Village/Store/Card */}
       <div className="card">
         <h2>{tr('mCart')}</h2>
         {!cartKeys.length ? (
@@ -263,15 +440,34 @@ export default function MarketSection({
             <p className="price">
               {tr('mTot')} {cartTotal.toLocaleString('ru')} ₸
             </p>
+
+            <div className="mute" style={{ marginBottom: 8 }}>
+              {lang === 'kk' ? 'Таңдалған дүкен:' : 'Выбранный магазин:'} <b>{selectedStore.name}</b> ({city})
+            </div>
+
             <div className="grid">
               <input value={oname} onChange={(e) => setOname(e.target.value)} placeholder={tr('mName')} />
               <input value={ophone} onChange={(e) => setOphone(e.target.value)} placeholder={tr('mPhone')} />
-              <input value={oadr} onChange={(e) => setOadr(e.target.value)} placeholder={tr('mAdr')} />
+              <input
+                value={oadr}
+                onChange={(e) => setOadr(e.target.value)}
+                placeholder={lang === 'kk' ? 'Мекенжай (көше, үй, пәтер)' : 'Адрес (улица, дом, кв)'}
+              />
             </div>
 
-            <div style={{ marginTop: 12, padding: 12, borderRadius: 14, background: '#F7FBFF', border: '2px solid var(--line)' }}>
+            <div
+              style={{
+                marginTop: 12,
+                padding: 12,
+                borderRadius: 14,
+                background: '#F7FBFF',
+                border: '2px solid var(--line)',
+              }}
+            >
               <label style={{ marginBottom: 6 }}>
-                {lang === 'kk' ? 'Банк картасымен төлеу (Visa / Mastercard)' : 'Оплата банковской картой (Visa / Mastercard)'}
+                {lang === 'kk'
+                  ? 'Банк картасымен төлеу (Visa / Mastercard)'
+                  : 'Оплата банковской картой (Visa / Mastercard)'}
               </label>
               <div className="grid">
                 <input
@@ -299,7 +495,11 @@ export default function MarketSection({
               </div>
             </div>
 
-            {cardErr && <div className="amsg" style={{ marginTop: 8 }}>{cardErr}</div>}
+            {cardErr && (
+              <div className="amsg" style={{ marginTop: 8 }}>
+                {cardErr}
+              </div>
+            )}
 
             <div className="row">
               <button className="btn" onClick={handleOrder}>
@@ -318,7 +518,8 @@ export default function MarketSection({
             <ul className="log">
               {orders.map((o) => (
                 <li key={o.id}>
-                  #{o.id} ({o.date}) — {o.itemsCount} шт · <b>{o.total.toLocaleString('ru')} ₸</b> · •••• {o.cardLast4} ({o.address})
+                  #{o.id} ({o.date}) — {o.city}, {o.storeName} → {o.address} · <b>{o.total.toLocaleString('ru')} ₸</b> · ••••{' '}
+                  {o.cardLast4}
                 </li>
               ))}
             </ul>
@@ -326,6 +527,7 @@ export default function MarketSection({
         )}
       </div>
 
+      {/* Seller Add Product */}
       <div className="card">
         <h2>{tr('mSell')}</h2>
         <div className="grid">

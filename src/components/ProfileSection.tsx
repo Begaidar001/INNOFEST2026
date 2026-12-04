@@ -39,6 +39,7 @@ export default function ProfileSection({
   const [nameIn, setNameIn] = useState(child.name);
   const [bdIn, setBdIn] = useState(child.bd);
   const [savedNotice, setSavedNotice] = useState('');
+  const [photoMsg, setPhotoMsg] = useState('');
   const [ageSel, setAgeSel] = useState('0');
   const [selectedKey, setSelectedKey] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -91,10 +92,9 @@ export default function ProfileSection({
     setTimeout(() => setSavedNotice(''), 2500);
   };
 
-  const handleAddPhoto = () => {
-    const f = fileRef.current?.files?.[0];
+  const processFile = (f?: File | null) => {
     if (!f) {
-      setSavedNotice(tr('pPick'));
+      setPhotoMsg(tr('pPick'));
       return;
     }
     shrinkImage(f, (dataUrl) => {
@@ -104,6 +104,8 @@ export default function ProfileSection({
       };
       setChild(next);
       setSelectedKey(Number(ageSel));
+      setPhotoMsg(lang === 'kk' ? 'Сурет сәтті қосылды!' : 'Фото успешно добавлено!');
+      setTimeout(() => setPhotoMsg(''), 3000);
       if (fileRef.current) fileRef.current.value = '';
     });
   };
@@ -162,13 +164,22 @@ export default function ProfileSection({
           </div>
           <div>
             <label>{tr('pFile')}</label>
-            <input ref={fileRef} type="file" accept="image/*" />
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) processFile(f);
+              }}
+            />
           </div>
         </div>
         <div className="row">
-          <button className="btn" onClick={handleAddPhoto}>
+          <button className="btn" onClick={() => processFile(fileRef.current?.files?.[0])}>
             {tr('pAdd')}
           </button>
+          {photoMsg && <span style={{ fontWeight: 700, color: 'var(--ok)', fontSize: 14 }}>{photoMsg}</span>}
         </div>
       </div>
 
@@ -178,7 +189,9 @@ export default function ProfileSection({
           // eslint-disable-next-line @next/next/no-img-element
           <img className="big" src={child.photos[activeKey]} alt="" />
         ) : (
-          <div className="big" />
+          <div className="big" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--mute)', fontWeight: 700 }}>
+            {tr('pNo')}
+          </div>
         )}
         <div style={{ textAlign: 'center', fontWeight: 800 }}>
           {activeKey !== null
@@ -189,7 +202,11 @@ export default function ProfileSection({
           <button
             className="btn b"
             onClick={() => {
-              if (ks.length >= 2) setPlaying((p) => !p);
+              if (ks.length < 2) {
+                setPhotoMsg(lang === 'kk' ? 'Слайдшоу үшін кемінде 2 сурет қосыңыз' : 'Добавьте минимум 2 фото для слайдшоу');
+                return;
+              }
+              setPlaying((p) => !p);
             }}
           >
             {playing ? tr('pPause') : tr('pPlay')}

@@ -113,6 +113,7 @@ export default function CryDetectorSection({
   const [lastPrompt, setLastPrompt] = useState('');
   const [lastRisk, setLastRisk] = useState<{ level: 'low' | 'medium' | 'high'; text: string } | null>(null);
   const [playingSample, setPlayingSample] = useState<number | null>(null);
+  const [notifMsg, setNotifMsg] = useState('');
 
   const acRef = useRef<AudioContext | null>(null);
   const anRef = useRef<AnalyserNode | null>(null);
@@ -381,9 +382,21 @@ export default function CryDetectorSection({
         ))}
         <button
           className="btn b"
-          onClick={() => {
+          onClick={async () => {
             try {
-              if ('Notification' in window) Notification.requestPermission();
+              if ('Notification' in window) {
+                const perm = await Notification.requestPermission();
+                setNotifMsg(
+                  perm === 'granted'
+                    ? lang === 'kk'
+                      ? '✓ Хабарламалар қосылды!'
+                      : '✓ Уведомления включены!'
+                    : lang === 'kk'
+                      ? 'Хабарламаға рұқсат берілмеді'
+                      : 'Уведомления отклонены'
+                );
+                setTimeout(() => setNotifMsg(''), 3000);
+              }
             } catch {
               // ignore
             }
@@ -392,6 +405,11 @@ export default function CryDetectorSection({
           {tr('cNot')}
         </button>
       </div>
+      {notifMsg && (
+        <div className="mute" style={{ marginTop: 6, fontWeight: 700, color: 'var(--ok)' }}>
+          {notifMsg}
+        </div>
+      )}
 
       {cryActive && (
         <div
