@@ -255,6 +255,23 @@ export default function Home() {
       const c = list[k];
       setOvStep(k);
       addLog(`${tr('tCall')} ${c.name || c.phone}`);
+
+      const clean = c.phone.replace(/[^+\d]/g, '');
+      if (clean.length >= 10) {
+        fetch('/api/sos-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ to: clean, name: c.name }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.ok && d?.mode === 'twilio') {
+              addLog(`✓ Авто-қоңырау жіберілді (${c.phone})`);
+            }
+          })
+          .catch(() => {});
+      }
+
       if (chTRef.current) clearTimeout(chTRef.current);
       chTRef.current = setTimeout(() => {
         callAtIndexRef.current(idx + 1, list, ringSec);
