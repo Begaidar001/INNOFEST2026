@@ -277,54 +277,88 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
   const s = pwScore(pw);
   const strengthColors = ['#F0506E', '#F0506E', '#FFC53D', '#8BD17C', '#33C27C'];
 
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <>
       <div id="land" style={{ display: 'block' }}>
         <div className="ln">
-          <div className="ltop">
-            <div className="logo">
-              <AnashymLogo className="lgx lsm" />
-              <span>
-                Ана<b>шым</b>
-              </span>
-            </div>
-            <div className="row" style={{ margin: 0 }}>
-              <button className="btn g" onClick={onToggleLang}>
-                {lang === 'kk' ? 'RU' : 'KK'}
-              </button>
-              <button className="btn g" onClick={() => openAuth('in')}>
-                {tr('lIn')}
-              </button>
-              <button className="btn" onClick={() => openAuth('up')}>
-                {tr('lUp')}
-              </button>
-            </div>
-          </div>
-
-          <div className="lhero">
-            <div>
-              <h1>{tr('lH1')}</h1>
-              <p>{tr('lH2')}</p>
-              <div className="row">
-                <button className="btn big" onClick={() => openAuth('up')}>
-                  {tr('lCta')}
+          <div className="lcard">
+            <div className="lnav">
+              <div className="logo">
+                <AnashymLogo className="lgx lsm" />
+                <span>
+                  Ана<b>шым</b>
+                </span>
+              </div>
+              <div className="lnl">
+                <button className="lk" onClick={() => scrollToSection('feat')}>
+                  {tr('nF')}
                 </button>
-                <button className="btn g big" onClick={() => openAuth('in')}>
-                  {tr('lCta2')}
+                <button className="lk" onClick={() => scrollToSection('how')}>
+                  {tr('lS')}
+                </button>
+                <button className="lk" onClick={() => scrollToSection('sec')}>
+                  {tr('lSec')}
                 </button>
               </div>
-              <div className="chips">
-                <span>{tr('lC1')}</span>
-                <span>{tr('lC2')}</span>
-                <span>{tr('lC3')}</span>
+              <div className="rg">
+                <button className="ic" onClick={onToggleLang}>
+                  {lang === 'kk' ? 'RU' : 'KK'}
+                </button>
+                <button className="ic" onClick={() => openAuth('in')}>
+                  {tr('lIn')}
+                </button>
+                <button className="btnk" style={{ position: 'static' }} onClick={() => openAuth('up')}>
+                  {tr('lUp')}
+                </button>
               </div>
             </div>
-            <div className="lart">
-              <AnashymLogo className="lgx lbig" />
+
+            <div className="lh2">
+              <div className="cl" style={{ left: '3%', top: '10%', transform: 'scale(0.9)', animationDelay: '-2s' }} />
+              <div className="cl" style={{ left: '60%', top: '5%', transform: 'scale(1.3)', animationDelay: '-7s' }} />
+              <div className="cl" style={{ left: '82%', top: '34%', transform: 'scale(0.8)', animationDelay: '-4s' }} />
+              <div className="cl" style={{ left: '-4%', top: '47%', transform: 'scale(1.1)', animationDelay: '-9s' }} />
+              <div className="cl" style={{ left: '38%', top: '30%', transform: 'scale(0.7)', animationDelay: '-5s' }} />
+
+              <div className="bigtxt" aria-hidden="true">
+                АНАШЫМ
+              </div>
+              <div className="tl1">{tr('lH1')}</div>
+              <div className="tr1">{tr('lC1')}</div>
+              <div className="orbit" />
+              <div className="pink">
+                <i />
+                <i />
+                <i />
+                <i />
+                <i />
+              </div>
+              <div className="orb">
+                <AnashymLogo className="lgx" />
+              </div>
+              <button className="btnk bk" onClick={() => openAuth('up')}>
+                {tr('lCta')}
+              </button>
+              <button className="btnw" onClick={() => openAuth('in')}>
+                {tr('lCta2')}
+              </button>
+              <button className="play" onClick={() => scrollToSection('feat')} aria-label="scroll">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="#111">
+                  <path d="M8 5v14l11-7z" />
+                </svg>
+              </button>
             </div>
+
+            <p className="lead">{tr('lH2')}</p>
           </div>
 
-          <h2 className="lh">{tr('lF')}</h2>
+          <h2 className="lh" id="feat">
+            {tr('lF')}
+          </h2>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
             {[
               ['01', 'f1t', 'f1d'],
@@ -344,7 +378,9 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
             ))}
           </div>
 
-          <h2 className="lh">{tr('lS')}</h2>
+          <h2 className="lh" id="how">
+            {tr('lS')}
+          </h2>
           <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))' }}>
             {[
               ['1', 's1t', 's1d'],
@@ -361,7 +397,7 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
             ))}
           </div>
 
-          <div className="lsec">
+          <div className="lsec" id="sec">
             <h2>{tr('lSec')}</h2>
             <p className="mute" style={{ margin: 0 }}>
               {tr('lSecD')}

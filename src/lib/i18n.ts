@@ -3,6 +3,7 @@ export type TabId = 'diaper' | 'cry' | 'stat' | 'prof' | 'shop' | 'bot' | 'sos' 
 
 export const D: Record<string, [string, string]> = {
   nD: ['Жөргек', 'Подгузники'],
+  nF: ['Мүмкіндіктер', 'Возможности'],
   nC: ['Жылау', 'Плач'],
   nS: ['Статистика', 'Статистика'],
   nP: ['Профиль', 'Профиль'],

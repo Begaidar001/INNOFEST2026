@@ -102,7 +102,6 @@ export default function CryDetectorSection({
   onAskAI,
 }: CryDetectorSectionProps) {
   const [on, setOn] = useState(false);
-  const [sens, setSens] = useState(35);
   const [lvl, setLvl] = useState(0);
   const [adultPct, setAdultPct] = useState(0);
   const [cryPct, setCryPct] = useState(0);
@@ -120,11 +119,6 @@ export default function CryDetectorSection({
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const cryFramesRef = useRef(0);
-  const sensRef = useRef(sens);
-
-  useEffect(() => {
-    sensRef.current = sens;
-  }, [sens]);
 
   const tr = (k: string) => t(k, lang);
 
@@ -241,17 +235,17 @@ export default function CryDetectorSection({
         const isAdult = pkVal > 45 && (peakHz < 320 || adultAvg >= cryAvg * 0.82);
         setAdultFiltered(isAdult);
 
-        const sensFactor = (80 - sensRef.current + 10) / 2.5;
-        const minCry = Math.max(32, 26 + sensFactor * 0.7);
-        const targetFrames = 24;
+        // Maximum sensitivity by default while keeping adult-speech rejection
+        const minCry = 24;
+        const targetFrames = 18;
         const isBabyCry =
           !isAdult &&
           peakHz >= 325 &&
           peakHz <= 950 &&
           cryAvg > minCry &&
-          harmAvg > 18 &&
-          cryAvg > adultAvg * 1.25 &&
-          crest >= 1.9;
+          harmAvg > 14 &&
+          cryAvg > adultAvg * 1.15 &&
+          crest >= 1.75;
 
         if (isBabyCry) {
           cryFramesRef.current += 1;
@@ -341,15 +335,6 @@ export default function CryDetectorSection({
           </div>
         </div>
       )}
-
-      <label>{tr('cSens')}</label>
-      <input
-        type="range"
-        min={10}
-        max={80}
-        value={sens}
-        onChange={(e) => setSens(Number(e.target.value))}
-      />
 
       <div className="row">
         <button className="btn" onClick={startMic}>
