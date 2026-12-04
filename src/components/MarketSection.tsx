@@ -114,6 +114,10 @@ function DefaultProductArt({ index }: { index: number }) {
     { bg: '#FFEDD5', fg: '#EA580C', label: '6x', emoji: '🥣' },
     { bg: '#F3E8FF', fg: '#9333EA', label: '0+', emoji: '🧸' },
     { bg: '#FFE4E6', fg: '#E11D48', label: '62cm', emoji: '👶' },
+    { bg: '#E0F2FE', fg: '#0369A1', label: 'Табиғи 1л', emoji: '🥛' },
+    { bg: '#FEF3C7', fg: '#B45309', label: 'Сұлы / Қарақұмық', emoji: '🌾' },
+    { bg: '#DCFCE7', fg: '#15803D', label: 'Алма-асқабақ', emoji: '🍎' },
+    { bg: '#FEE2E2', fg: '#B91C1C', label: 'Ауыл жинағы', emoji: '🩺' },
   ];
   const cfg = configs[index % configs.length];
   return (

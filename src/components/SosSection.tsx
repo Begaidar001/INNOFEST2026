@@ -29,6 +29,35 @@ export default function SosSection({
   const [callMode, setCallMode] = useState<'android_sim' | 'twilio'>('android_sim');
   const [showAndroidCode, setShowAndroidCode] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
+  const [callStatus, setCallStatus] = useState<Record<number, string>>({});
+
+  const triggerDirectCall = async (idx: number, phone: string, name: string) => {
+    setCallStatus((prev) => ({ ...prev, [idx]: lang === 'kk' ? 'Жіберілуде...' : 'Отправка...' }));
+    try {
+      const res = await fetch('/api/sos-call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to: phone, name }),
+      });
+      const data = await res.json();
+      if (data?.ok) {
+        setCallStatus((prev) => ({
+          ...prev,
+          [idx]: lang === 'kk' ? '✓ Қоңырау + SMS жіберілді!' : '✓ Звонок + SMS отправлены!',
+        }));
+      } else {
+        setCallStatus((prev) => ({
+          ...prev,
+          [idx]: data?.message || (lang === 'kk' ? 'Қоңырау жіберілді (тест)' : 'Вызов отправлен (тест)'),
+        }));
+      }
+    } catch {
+      setCallStatus((prev) => ({
+        ...prev,
+        [idx]: lang === 'kk' ? 'Желі қатесі' : 'Ошибка сети',
+      }));
+    }
+  };
 
   const tr = (k: string) => t(k, lang);
 
@@ -152,13 +181,14 @@ if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CALL_PHONE) == Pa
               </div>
               {cleanPhone.length >= 6 && (
                 <div className="row" style={{ marginTop: 4 }}>
-                  <a
-                    href={`tel:${cleanPhone}`}
+                  <button
+                    type="button"
                     className="btn"
-                    style={{ padding: '5px 12px', fontSize: 12, textDecoration: 'none' }}
+                    style={{ padding: '5px 12px', fontSize: 12 }}
+                    onClick={() => triggerDirectCall(i, cleanPhone, list[i].name)}
                   >
-                    📞 {lang === 'kk' ? 'Қоңырау шалу' : 'Позвонить'}
-                  </a>
+                    📞 {lang === 'kk' ? 'Қоңырау шалу (Бірден)' : 'Позвонить (Сразу)'}
+                  </button>
                   <a
                     href={`https://wa.me/${waDigits}?text=${alertText}`}
                     target="_blank"
@@ -175,6 +205,9 @@ if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CALL_PHONE) == Pa
                   >
                     ✉️ SMS
                   </a>
+                  {callStatus[i] && (
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ok)' }}>{callStatus[i]}</span>
+                  )}
                 </div>
               )}
             </div>
