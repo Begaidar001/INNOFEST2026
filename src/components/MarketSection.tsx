@@ -13,6 +13,10 @@ export const DEFAULT_PRODUCTS: MarketProduct[] = [
   ['Балалар пюресі (6 дана)', 'Детское пюре (6 шт)', 3600, 'kC3'],
   ['Жұмсақ ойыншық', 'Мягкая игрушка', 4500, 'kC4'],
   ['Бала киімі (кеудеше)', 'Детская одежда (комбинезон)', 5200, 'kC5'],
+  ['Қолдың сүті мен айран (балаға)', 'Домашнее молоко и кефир (детям)', 1400, 'kC3'],
+  ['Сұлы және қарақұмық ботқасы', 'Овсяная и гречневая каша', 1900, 'kC3'],
+  ['Табиғи алма-асқабақ езбесі', 'Натуральное пюре яблоко-тыква', 1600, 'kC3'],
+  ['Ауыл дәріханасы жинағы (жөргек + күтім)', 'Сельский набор (подгузники + уход)', 7200, 'kC1'],
 ];
 
 interface CityInfo {
@@ -191,10 +195,7 @@ export default function MarketSection({
   const [oname, setOname] = useState('');
   const [ophone, setOphone] = useState('');
   const [oadr, setOadr] = useState('');
-  const [cardNum, setCardNum] = useState('');
-  const [cardExp, setCardExp] = useState('');
-  const [cardCvv, setCardCvv] = useState('');
-  const [cardErr, setCardErr] = useState('');
+  const [orderErr, setOrderErr] = useState('');
 
   const [sname, setSname] = useState('');
   const [sprice, setSprice] = useState('');
@@ -277,29 +278,11 @@ export default function MarketSection({
     setCart(next);
   };
 
-  const formatCard = (val: string) => {
-    const digits = val.replace(/\D/g, '').slice(0, 16);
-    return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-  };
-
-  const formatExp = (val: string) => {
-    const digits = val.replace(/\D/g, '').slice(0, 4);
-    if (digits.length >= 3) return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-    return digits;
-  };
-
   const handleOrder = () => {
-    setCardErr('');
+    setOrderErr('');
     if (!oname.trim() || !ophone.trim() || !oadr.trim()) {
-      setCardErr(
+      setOrderErr(
         lang === 'kk' ? 'Атыңызды, телефон мен мекенжайды толтырыңыз' : 'Заполните имя, телефон и адрес'
-      );
-      return;
-    }
-    const digits = cardNum.replace(/\D/g, '');
-    if (digits.length < 16 || cardExp.length < 5 || cardCvv.length < 3) {
-      setCardErr(
-        lang === 'kk' ? 'Банк картасының деректерін дұрыс енгізіңіз' : 'Введите корректные данные карты'
       );
       return;
     }
@@ -314,14 +297,11 @@ export default function MarketSection({
         city: fullPlace,
         storeName: selectedStore.name,
         address: oadr.trim(),
-        cardLast4: digits.slice(-4),
+        cardLast4: 'Қолма-қол / жеткізу',
       },
       ...prev,
     ]);
     setCart({});
-    setCardNum('');
-    setCardExp('');
-    setCardCvv('');
     setOrderDone(true);
   };
 
@@ -560,49 +540,9 @@ export default function MarketSection({
               />
             </div>
 
-            <div
-              style={{
-                marginTop: 12,
-                padding: 12,
-                borderRadius: 14,
-                background: '#F7FBFF',
-                border: '2px solid var(--line)',
-              }}
-            >
-              <label style={{ marginBottom: 6 }}>
-                {lang === 'kk'
-                  ? 'Банк картасымен төлеу (Visa / Mastercard)'
-                  : 'Оплата банковской картой (Visa / Mastercard)'}
-              </label>
-              <div className="grid">
-                <input
-                  value={cardNum}
-                  onChange={(e) => setCardNum(formatCard(e.target.value))}
-                  placeholder="0000 0000 0000 0000"
-                  inputMode="numeric"
-                  maxLength={19}
-                />
-                <input
-                  value={cardExp}
-                  onChange={(e) => setCardExp(formatExp(e.target.value))}
-                  placeholder="MM/YY"
-                  inputMode="numeric"
-                  maxLength={5}
-                />
-                <input
-                  value={cardCvv}
-                  onChange={(e) => setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                  placeholder="CVV"
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={3}
-                />
-              </div>
-            </div>
-
-            {cardErr && (
+            {orderErr && (
               <div className="amsg" style={{ marginTop: 8 }}>
-                {cardErr}
+                {orderErr}
               </div>
             )}
 

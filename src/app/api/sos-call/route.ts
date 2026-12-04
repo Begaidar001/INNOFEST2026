@@ -2,15 +2,16 @@ import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const to = typeof body?.to === 'string' ? body.to.replace(/[^+\d]/g, '') : '';
+    const body = await req.json().catch(() => ({}));
+    const rawTo = typeof body?.to === 'string' && body.to.trim() ? body.to : process.env.TARGET_PHONE_NUMBER || '';
+    const to = rawTo.replace(/[^+\d]/g, '');
     const contactName = typeof body?.name === 'string' ? body.name.trim() : '';
 
     if (!to || to.length < 10) {
       return NextResponse.json({ ok: false, error: 'Жарамды телефон нөмірі қажет' }, { status: 400 });
     }
 
-    const sid = process.env.TWILIO_ACCOUNT_SID?.trim();
+    const sid = (process.env.TWILIO_ACCOUNT_SID || process.env.WILIO_ACCOUNT_SID)?.trim();
     const token = process.env.TWILIO_AUTH_TOKEN?.trim();
     const from = process.env.TWILIO_PHONE_NUMBER?.trim();
 

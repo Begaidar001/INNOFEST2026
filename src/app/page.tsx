@@ -317,6 +317,39 @@ export default function Home() {
         // ignore
       }
       if (escTRef.current) clearTimeout(escTRef.current);
+      const valid = contacts.list.filter((c) => c.phone.trim());
+      if (valid.length > 0) {
+        valid.forEach((c) => {
+          const clean = c.phone.replace(/[^+\d]/g, '');
+          if (clean.length >= 10) {
+            fetch('/api/sos-call', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ to: clean, name: c.name }),
+            })
+              .then((r) => r.json())
+              .then((d) => {
+                if (d?.ok && d?.mode === 'twilio') {
+                  addLog(`✓ Бірден қоңырау/SMS жіберілді (${c.phone})`);
+                }
+              })
+              .catch(() => {});
+          }
+        });
+      } else {
+        fetch('/api/sos-call', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({}),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.ok && d?.mode === 'twilio') {
+              addLog('✓ Бірден қоңырау/SMS жіберілді (Негізгі нөмір)');
+            }
+          })
+          .catch(() => {});
+      }
       const waitMs = Math.max(0.2, contacts.wait || 5) * 60000;
       escTRef.current = setTimeout(escalate, waitMs);
     },
@@ -403,7 +436,6 @@ export default function Home() {
               ['shop', 'nM'],
               ['bot', 'nB'],
               ['sos', 'nT'],
-              ['demo', 'nDm'],
               ...(curUser.role === 'admin' || curUser.email === 'admin@anashym.kz'
                 ? ([['admin', 'nA']] as Array<[TabId, string]>)
                 : []),
@@ -537,46 +569,6 @@ export default function Home() {
               escalate();
             }}
           />
-        </div>
-
-        <div style={{ display: tab === 'demo' ? 'block' : 'none' }}>
-          <div className="card">
-            <h2>{lang === 'kk' ? 'Жүйенің толық MVP демонстрациясы' : 'Полная MVP-демонстрация системы'}</h2>
-            <p className="mute">
-              {lang === 'kk'
-                ? '«Анашым» — есту қабілеті нашар аналарға арналған 4 негізгі модульден тұратын экожүйе:'
-                : '«Анашым» — экосистема для слабослышащих мам, состоящая из 4 ключевых модулей:'}
-            </p>
-            <div className="grid">
-              <div className="stat">
-                <span>1</span>
-                <small>{lang === 'kk' ? 'Audio AI (340–2400 Hz сүзгісі)' : 'Audio AI (фильтр 340–2400 Hz)'}</small>
-              </div>
-              <div className="stat">
-                <span>2</span>
-                <small>{lang === 'kk' ? 'Кіріс қоңырау + Діріл дабылы' : 'Входящий звонок + Вибросигнал'}</small>
-              </div>
-              <div className="stat">
-                <span>3</span>
-                <small>{lang === 'kk' ? 'Groq AI Педиатр-көмекші' : 'Groq AI Педиатр-помощник'}</small>
-              </div>
-              <div className="stat">
-                <span>4</span>
-                <small>{lang === 'kk' ? 'Жөргек, Галерея және Маркет' : 'Подгузники, Галерея и Маркет'}</small>
-              </div>
-            </div>
-            <div className="row" style={{ marginTop: 14 }}>
-              <button className="btn" onClick={() => setTab('cry')}>
-                {lang === 'kk' ? 'Жылау дабылын тексеру' : 'Проверить датчик плача'}
-              </button>
-              <button className="btn b" onClick={() => setTab('bot')}>
-                {lang === 'kk' ? 'AI Чат-ботты ашу' : 'Открыть AI Чат-бот'}
-              </button>
-              <button className="btn g" onClick={() => setTab('shop')}>
-                {lang === 'kk' ? 'Маркетке өту' : 'Перейти в Маркет'}
-              </button>
-            </div>
-          </div>
         </div>
 
         {(curUser.role === 'admin' || curUser.email === 'admin@anashym.kz') && (
