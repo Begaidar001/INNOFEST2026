@@ -119,29 +119,67 @@ if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.CALL_PHONE) == Pa
       </div>
 
       <div>
-        {[0, 1, 2].map((i) => (
-          <div className="grid" key={i} style={{ marginBottom: 8 }}>
-            <input
-              placeholder={`${tr('tN')} ${i + 1}`}
-              value={list[i].name}
-              onChange={(e) => {
-                const next = [...list];
-                next[i] = { ...next[i], name: e.target.value };
-                setList(next);
-              }}
-            />
-            <input
-              type="tel"
-              placeholder={tr('tP')}
-              value={list[i].phone}
-              onChange={(e) => {
-                const next = [...list];
-                next[i] = { ...next[i], phone: e.target.value };
-                setList(next);
-              }}
-            />
-          </div>
-        ))}
+        {[0, 1, 2].map((i) => {
+          const cleanPhone = list[i].phone.replace(/[^+\d]/g, '');
+          const waDigits = cleanPhone.replace(/\+/g, '');
+          const alertText = encodeURIComponent(
+            lang === 'kk'
+              ? `Анашым дабылы! ${list[i].name ? list[i].name + ', ' : ''}нәресте жылап жатыр. Анасына шұғыл назар қажет!`
+              : `Тревога Анашым! ${list[i].name ? list[i].name + ', ' : ''}малыш плачет. Нужна помощь маме!`
+          );
+          return (
+            <div key={i} style={{ marginBottom: 10 }}>
+              <div className="grid" style={{ marginBottom: 4 }}>
+                <input
+                  placeholder={`${tr('tN')} ${i + 1}`}
+                  value={list[i].name}
+                  onChange={(e) => {
+                    const next = [...list];
+                    next[i] = { ...next[i], name: e.target.value };
+                    setList(next);
+                  }}
+                />
+                <input
+                  type="tel"
+                  placeholder={tr('tP')}
+                  value={list[i].phone}
+                  onChange={(e) => {
+                    const next = [...list];
+                    next[i] = { ...next[i], phone: e.target.value };
+                    setList(next);
+                  }}
+                />
+              </div>
+              {cleanPhone.length >= 6 && (
+                <div className="row" style={{ marginTop: 4 }}>
+                  <a
+                    href={`tel:${cleanPhone}`}
+                    className="btn"
+                    style={{ padding: '5px 12px', fontSize: 12, textDecoration: 'none' }}
+                  >
+                    📞 {lang === 'kk' ? 'Қоңырау шалу' : 'Позвонить'}
+                  </a>
+                  <a
+                    href={`https://wa.me/${waDigits}?text=${alertText}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn b"
+                    style={{ padding: '5px 12px', fontSize: 12, textDecoration: 'none', background: '#25D366' }}
+                  >
+                    💬 WhatsApp
+                  </a>
+                  <a
+                    href={`sms:${cleanPhone}?body=${alertText}`}
+                    className="btn g"
+                    style={{ padding: '5px 12px', fontSize: 12, textDecoration: 'none' }}
+                  >
+                    ✉️ SMS
+                  </a>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       <div style={{ marginTop: 10, maxWidth: 260 }}>

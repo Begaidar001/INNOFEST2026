@@ -601,6 +601,28 @@ export default function Home() {
                 <a href={`tel:${cleanPhone}`}>
                   {tr('tDo')} {currentContact.phone}
                 </a>
+                <a
+                  href={`https://wa.me/${cleanPhone.replace(/\+/g, '')}?text=${encodeURIComponent(
+                    lang === 'kk'
+                      ? 'Анашым дабылы! Бала жылап жатыр, шұғыл қараңыз!'
+                      : 'Тревога Анашым! Малыш плачет, срочно проверьте!'
+                  )}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontSize: 16 }}
+                >
+                  💬 WhatsApp {lang === 'kk' ? 'хабарлама жіберу' : 'отправить сообщение'}
+                </a>
+                <a
+                  href={`sms:${cleanPhone}?body=${encodeURIComponent(
+                    lang === 'kk'
+                      ? 'Анашым дабылы! Бала жылап жатыр, шұғыл қараңыз!'
+                      : 'Тревога Анашым! Малыш плачет, срочно проверьте!'
+                  )}`}
+                  style={{ fontSize: 16 }}
+                >
+                  ✉️ SMS {lang === 'kk' ? 'жіберу' : 'отправить'}
+                </a>
               </>
             )}
             <div className="row" style={{ justifyContent: 'center' }}>
