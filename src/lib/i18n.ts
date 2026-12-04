@@ -1,5 +1,5 @@
 export type Lang = 'kk' | 'ru';
-export type TabId = 'diaper' | 'cry' | 'stat' | 'prof' | 'shop' | 'bot' | 'sos';
+export type TabId = 'diaper' | 'cry' | 'stat' | 'prof' | 'shop' | 'bot' | 'sos' | 'demo' | 'admin';
 
 export const D: Record<string, [string, string]> = {
   nD: ['Жөргек', 'Подгузники'],
@@ -9,6 +9,8 @@ export const D: Record<string, [string, string]> = {
   nM: ['Маркет', 'Маркет'],
   nB: ['Чат-бот', 'Чат-бот'],
   nT: ['Қоңырау', 'Звонок'],
+  nDm: ['Демо-экран', 'Демо-экран'],
+  nA: ['Админ', 'Админ'],
   hT: ['Анашым: сәбиіңе қамқор көмекші ', 'Анашым: заботливый помощник '],
   hS: [
     'Жөргек, жылауды анықтау, статистика, бала галереясы және маркет.',

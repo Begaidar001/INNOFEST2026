@@ -5,6 +5,7 @@ export interface UserAccount {
   phone: string;
   salt: string;
   hash: string;
+  role?: 'admin' | 'user';
   created: number;
 }
 

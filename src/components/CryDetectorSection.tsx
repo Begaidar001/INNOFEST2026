@@ -83,6 +83,10 @@ export default function CryDetectorSection({
   const [on, setOn] = useState(false);
   const [sens, setSens] = useState(35);
   const [lvl, setLvl] = useState(0);
+  const [adultPct, setAdultPct] = useState(0);
+  const [cryPct, setCryPct] = useState(0);
+  const [harmPct, setHarmPct] = useState(0);
+  const [cryProgress, setCryProgress] = useState(0);
   const [detectedHz, setDetectedHz] = useState(0);
   const [adultFiltered, setAdultFiltered] = useState(false);
   const [denMsg, setDenMsg] = useState('');
@@ -114,6 +118,10 @@ export default function CryDetectorSection({
     acRef.current = null;
     anRef.current = null;
     setLvl(0);
+    setAdultPct(0);
+    setCryPct(0);
+    setHarmPct(0);
+    setCryProgress(0);
     setDetectedHz(0);
     setAdultFiltered(false);
     cryFramesRef.current = 0;
@@ -165,7 +173,10 @@ export default function CryDetectorSection({
         const cryAvg = bandAvg(340, 850);
         const harmAvg = bandAvg(900, 2400);
 
-        setLvl(Math.min(100, Math.round((cryAvg / 140) * 100)));
+        setLvl(Math.min(100, Math.round((Math.max(adultAvg, cryAvg) / 85) * 100)));
+        setAdultPct(Math.min(100, Math.round((adultAvg / 85) * 100)));
+        setCryPct(Math.min(100, Math.round((cryAvg / 80) * 100)));
+        setHarmPct(Math.min(100, Math.round((harmAvg / 65) * 100)));
 
         // Peak pitch with subharmonic check to eliminate adult octave errors
         const s0 = Math.max(1, Math.floor(85 / binHz));
@@ -208,20 +219,23 @@ export default function CryDetectorSection({
         setAdultFiltered(isAdult);
 
         const sensFactor = (80 - sensRef.current + 10) / 2.5;
-        const minCry = Math.max(52, 42 + sensFactor * 1.1);
+        const minCry = Math.max(32, 26 + sensFactor * 0.7);
+        const targetFrames = 24;
         const isBabyCry =
           !isAdult &&
           peakHz >= 325 &&
           peakHz <= 950 &&
           cryAvg > minCry &&
-          harmAvg > 28 &&
-          cryAvg > adultAvg * 1.35 &&
-          crest >= 2.1;
+          harmAvg > 18 &&
+          cryAvg > adultAvg * 1.25 &&
+          crest >= 1.9;
 
         if (isBabyCry) {
           cryFramesRef.current += 1;
-          if (cryFramesRef.current > 36) {
+          setCryProgress(Math.min(100, Math.round((cryFramesRef.current / targetFrames) * 100)));
+          if (cryFramesRef.current >= targetFrames) {
             cryFramesRef.current = 0;
+            setCryProgress(0);
             const reason = classifyCryFromAcoustics(peakHz, cryAvg, harmAvg);
             const label = lang === 'kk' ? reason.kk : reason.ru;
             const prompt = lang === 'kk' ? reason.promptKk : reason.promptRu;
@@ -230,6 +244,7 @@ export default function CryDetectorSection({
           }
         } else {
           cryFramesRef.current = Math.max(0, cryFramesRef.current - 2);
+          setCryProgress(Math.round((cryFramesRef.current / targetFrames) * 100));
         }
 
         rafRef.current = requestAnimationFrame(loop);
@@ -270,6 +285,38 @@ export default function CryDetectorSection({
       <div className="bar">
         <i style={{ width: `${lvl}%` }} />
       </div>
+
+      <div className="grid" style={{ marginBottom: 10 }}>
+        <div>
+          <label>{lang === 'kk' ? `Ересек (85–275 Hz): ${adultPct}%` : `Взрослый (85–275 Hz): ${adultPct}%`}</label>
+          <div className="bar" style={{ height: 10, margin: '4px 0' }}>
+            <i style={{ width: `${adultPct}%`, background: 'var(--blue)' }} />
+          </div>
+        </div>
+        <div>
+          <label>{lang === 'kk' ? `Сәби F0 (340–850 Hz): ${cryPct}%` : `Малыш F0 (340–850 Hz): ${cryPct}%`}</label>
+          <div className="bar" style={{ height: 10, margin: '4px 0' }}>
+            <i style={{ width: `${cryPct}%`, background: 'var(--pink)' }} />
+          </div>
+        </div>
+        <div>
+          <label>{lang === 'kk' ? `Гармоника (900–2400 Hz): ${harmPct}%` : `Гармоники (900–2400 Hz): ${harmPct}%`}</label>
+          <div className="bar" style={{ height: 10, margin: '4px 0' }}>
+            <i style={{ width: `${harmPct}%`, background: 'var(--mid)' }} />
+          </div>
+        </div>
+      </div>
+
+      {cryProgress > 0 && (
+        <div style={{ marginBottom: 8 }}>
+          <label style={{ color: 'var(--pink)' }}>
+            {lang === 'kk' ? `Сәби жылауын растау: ${cryProgress}%` : `Подтверждение плача: ${cryProgress}%`}
+          </label>
+          <div className="bar" style={{ height: 10, margin: '4px 0' }}>
+            <i style={{ width: `${cryProgress}%`, background: 'var(--bad)' }} />
+          </div>
+        </div>
+      )}
 
       <label>{tr('cSens')}</label>
       <input

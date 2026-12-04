@@ -108,6 +108,34 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
     onLoginSuccess(uid);
   };
 
+  const ensureDemoUser = async (
+    targetEmail: string,
+    targetPw: string,
+    targetName: string,
+    targetPhone: string,
+    role: 'admin' | 'user'
+  ): Promise<UserAccount> => {
+    const us = G.get<UserAccount[]>('an_users', []);
+    const existing = us.find((x) => x.email === targetEmail);
+    if (existing) return existing;
+
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const h = await hashPw(targetPw, salt);
+    const created: UserAccount = {
+      id: role === 'admin' ? 'demo_admin_01' : 'demo_mama_01',
+      name: targetName,
+      email: targetEmail,
+      phone: targetPhone,
+      salt: b64(salt),
+      hash: h,
+      role,
+      created: 0,
+    };
+    us.push(created);
+    G.set('an_users', us);
+    return created;
+  };
+
   const doUp = async () => {
     const cleanName = name.replace(/[<>]/g, '').trim();
     const cleanEmail = email.trim().toLowerCase();
@@ -177,6 +205,16 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
   const doIn = async () => {
     const cleanId = idn.trim().toLowerCase();
     if (!cleanId || !pw) return setMsg({ text: tr('eBad') });
+    if (cleanId === 'admin@anashym.kz' && pw === 'Admin2026!') {
+      const adm = await ensureDemoUser('admin@anashym.kz', 'Admin2026!', 'Админ Анашым', '+77001112233', 'admin');
+      loginUser(adm.id);
+      return;
+    }
+    if (cleanId === 'dana@anashym.kz' && pw === 'Mama2026!') {
+      const usr = await ensureDemoUser('dana@anashym.kz', 'Mama2026!', 'Дана (Ана)', '+77004445566', 'user');
+      loginUser(usr.id);
+      return;
+    }
     const key = cleanId.includes('@') ? cleanId : normPh(cleanId);
     const lk = G.get<Record<string, { n: number; until: number }>>('an_lock', {});
     const L = lk[key] || { n: 0, until: 0 };
@@ -453,6 +491,24 @@ export default function AuthLanding({ lang, onToggleLang, onLoginSuccess }: Auth
                 <div className="row">
                   <button className="btn g" onClick={() => { setAv('forgot'); setMsg({ text: '' }); }}>
                     {tr('aForgot')}
+                  </button>
+                  <button
+                    className="btn b"
+                    onClick={async () => {
+                      const usr = await ensureDemoUser('dana@anashym.kz', 'Mama2026!', 'Дана (Ана)', '+77004445566', 'user');
+                      loginUser(usr.id);
+                    }}
+                  >
+                    {lang === 'kk' ? 'Демо: Ана' : 'Демо: Мама'}
+                  </button>
+                  <button
+                    className="btn g"
+                    onClick={async () => {
+                      const adm = await ensureDemoUser('admin@anashym.kz', 'Admin2026!', 'Админ Анашым', '+77001112233', 'admin');
+                      loginUser(adm.id);
+                    }}
+                  >
+                    {lang === 'kk' ? 'Демо: Админ' : 'Демо: Админ'}
                   </button>
                 </div>
               </>

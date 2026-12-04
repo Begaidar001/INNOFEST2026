@@ -22,6 +22,7 @@ import ProfileSection, { calcBdMonths } from '@/components/ProfileSection';
 import MarketSection from '@/components/MarketSection';
 import AnashymChatSection, { ExternalChatPrompt } from '@/components/AnashymChatSection';
 import SosSection from '@/components/SosSection';
+import AdminSection from '@/components/AdminSection';
 
 const dayKey = (d: number) => new Date(d).toDateString();
 
@@ -385,6 +386,10 @@ export default function Home() {
               ['shop', 'nM'],
               ['bot', 'nB'],
               ['sos', 'nT'],
+              ['demo', 'nDm'],
+              ...(curUser.role === 'admin' || curUser.email === 'admin@anashym.kz'
+                ? ([['admin', 'nA']] as Array<[TabId, string]>)
+                : []),
             ] as Array<[TabId, string]>
           ).map(([id, key]) => (
             <button key={id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
@@ -516,6 +521,52 @@ export default function Home() {
             }}
           />
         </div>
+
+        <div style={{ display: tab === 'demo' ? 'block' : 'none' }}>
+          <div className="card">
+            <h2>{lang === 'kk' ? 'Жүйенің толық MVP демонстрациясы' : 'Полная MVP-демонстрация системы'}</h2>
+            <p className="mute">
+              {lang === 'kk'
+                ? '«Анашым» — есту қабілеті нашар аналарға арналған 4 негізгі модульден тұратын экожүйе:'
+                : '«Анашым» — экосистема для слабослышащих мам, состоящая из 4 ключевых модулей:'}
+            </p>
+            <div className="grid">
+              <div className="stat">
+                <span>1</span>
+                <small>{lang === 'kk' ? 'Audio AI (340–2400 Hz сүзгісі)' : 'Audio AI (фильтр 340–2400 Hz)'}</small>
+              </div>
+              <div className="stat">
+                <span>2</span>
+                <small>{lang === 'kk' ? 'Кіріс қоңырау + Діріл дабылы' : 'Входящий звонок + Вибросигнал'}</small>
+              </div>
+              <div className="stat">
+                <span>3</span>
+                <small>{lang === 'kk' ? 'Groq AI Педиатр-көмекші' : 'Groq AI Педиатр-помощник'}</small>
+              </div>
+              <div className="stat">
+                <span>4</span>
+                <small>{lang === 'kk' ? 'Жөргек, Галерея және Маркет' : 'Подгузники, Галерея и Маркет'}</small>
+              </div>
+            </div>
+            <div className="row" style={{ marginTop: 14 }}>
+              <button className="btn" onClick={() => setTab('cry')}>
+                {lang === 'kk' ? 'Жылау дабылын тексеру' : 'Проверить датчик плача'}
+              </button>
+              <button className="btn b" onClick={() => setTab('bot')}>
+                {lang === 'kk' ? 'AI Чат-ботты ашу' : 'Открыть AI Чат-бот'}
+              </button>
+              <button className="btn g" onClick={() => setTab('shop')}>
+                {lang === 'kk' ? 'Маркетке өту' : 'Перейти в Маркет'}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {(curUser.role === 'admin' || curUser.email === 'admin@anashym.kz') && (
+          <div style={{ display: tab === 'admin' ? 'block' : 'none' }}>
+            <AdminSection lang={lang} currentUser={curUser} />
+          </div>
+        )}
       </main>
 
       {cryActive && (
