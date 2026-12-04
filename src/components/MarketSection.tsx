@@ -12,7 +12,7 @@ export const DEFAULT_PRODUCTS: MarketProduct[] = [
   ['Бөтелке 240 мл', 'Бутылочка 240 мл', 3200, 'kC3'],
   ['Балалар пюресі (6 дана)', 'Детское пюре (6 шт)', 3600, 'kC3'],
   ['Жұмсақ ойыншық', 'Мягкая игрушка', 4500, 'kC4'],
-  ['Бала киімі (боди)', 'Детское боди', 5200, 'kC5'],
+  ['Бала киімі (кеудеше)', 'Детская одежда (комбинезон)', 5200, 'kC5'],
 ];
 
 interface NearbyStore {
@@ -441,8 +441,43 @@ export default function MarketSection({
               {tr('mTot')} {cartTotal.toLocaleString('ru')} ₸
             </p>
 
-            <div className="mute" style={{ marginBottom: 8 }}>
-              {lang === 'kk' ? 'Таңдалған дүкен:' : 'Выбранный магазин:'} <b>{selectedStore.name}</b> ({city})
+            <div className="grid" style={{ marginBottom: 8 }}>
+              <div>
+                <label>{lang === 'kk' ? 'Қала / Ауыл' : 'Город / Село'}</label>
+                <select value={city} onChange={(e) => setCity(e.target.value)}>
+                  {CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {city === 'Ауыл / Село' && (
+                <div>
+                  <label>{lang === 'kk' ? 'Ауыл атауы' : 'Название села'}</label>
+                  <input
+                    value={villageName}
+                    onChange={(e) => setVillageName(e.target.value)}
+                    placeholder={lang === 'kk' ? 'Мысалы: Қосшы' : 'Например: Косшы'}
+                  />
+                </div>
+              )}
+              <div>
+                <label>{lang === 'kk' ? 'Жақын дүкен' : 'Магазин рядом'}</label>
+                <select
+                  value={selectedStore.id}
+                  onChange={(e) => {
+                    const found = NEARBY_STORES.find((s) => s.id === e.target.value);
+                    if (found) setSelectedStore(found);
+                  }}
+                >
+                  {NEARBY_STORES.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.dist})
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             <div className="grid">

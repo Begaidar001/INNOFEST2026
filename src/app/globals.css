@@ -698,6 +698,18 @@ ul.log {
   border: 0;
   border-radius: 28px;
   box-shadow: 0 10px 30px rgba(91, 150, 220, 0.14);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+#land .card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px rgba(91, 150, 220, 0.22);
+}
+#land .btn, .btnk, .btnw, .ic, .play {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+#land .btn:hover, .btnk:hover, .btnw:hover, .ic:hover, .play:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(36, 50, 77, 0.16);
 }
 #land .btn {
   border-radius: 99px;
@@ -827,6 +839,7 @@ ul.log {
   letter-spacing: 4px;
   text-transform: uppercase;
   z-index: 2;
+  text-shadow: 0 2px 12px rgba(15, 70, 140, 0.35);
 }
 .tl1 {
   left: 6%;
@@ -844,9 +857,14 @@ ul.log {
   right: 8%;
   bottom: 12%;
   height: 46%;
-  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
   border-radius: 50%;
   transform: rotate(-5deg);
+  animation: orbitPulse 6s ease-in-out infinite;
+}
+@keyframes orbitPulse {
+  0%, 100% { opacity: 0.65; transform: rotate(-5deg) scale(1); }
+  50% { opacity: 0.95; transform: rotate(-3deg) scale(1.015); }
 }
 .pink {
   position: absolute;
@@ -860,6 +878,11 @@ ul.log {
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #FFE6F2, #FFBBD9 60%, #F594C2);
   filter: blur(1px);
+  animation: pinkWave 7s ease-in-out infinite alternate;
+}
+@keyframes pinkWave {
+  0% { transform: translateY(0px) scale(1); }
+  100% { transform: translateY(-6px) scale(1.03); }
 }
 .pink i:nth-child(1) { left: 0; bottom: 0; width: 32%; height: 75%; }
 .pink i:nth-child(2) { left: 20%; bottom: -14%; width: 34%; height: 90%; }
@@ -886,8 +909,14 @@ ul.log {
   height: auto;
 }
 @keyframes fl {
-  0%, 100% { transform: translate(-50%, -50%); }
-  50% { transform: translate(-50%, -54%); }
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 30px 60px rgba(255, 107, 168, 0.4), inset 0 0 40px rgba(255, 255, 255, 0.8);
+  }
+  50% {
+    transform: translate(-50%, -55%) scale(1.03);
+    box-shadow: 0 38px 75px rgba(255, 107, 168, 0.55), inset 0 0 50px rgba(255, 255, 255, 0.95);
+  }
 }
 .bk {
   position: absolute;
