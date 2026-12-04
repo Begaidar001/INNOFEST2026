@@ -1,30 +1,23 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import type { Metadata } from 'next';
+import { Outfit } from 'next/font/google';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const outfit = Outfit({
+  variable: '--font-outfit',
+  subsets: ['latin'],
+  weight: ['400', '600', '700', '800'],
 });
 
 export const metadata: Metadata = {
-  title: "Анашым AI — Ақылды қаланың цифрлық сервистері | INNOFEST 2026",
+  title: 'Анашым — Сәбиіңізге қамқор ақылды көмекші',
   description:
-    "Есту қабілеті нашар аналарға арналған баланың жылауын анықтау, қоңырауға ұқсас көрнекі/діріл дабылы, Smart City SOS және AI көмекші жүйесі.",
+    'Жөргек есебі, баланың жылауын анықтау, шұғыл қоңырау, өсу галереясы, бала тауарлары және AI көмекші.',
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html
-      lang="kk"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="kk" className={`${outfit.variable} h-full`}>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }
