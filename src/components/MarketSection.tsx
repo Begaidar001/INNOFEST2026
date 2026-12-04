@@ -222,42 +222,20 @@ export default function MarketSection({
                 </button>
                 {photos[i] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={photos[i]} alt="" />
+                  <img src={photos[i]} alt={nm(p)} />
+                ) : i < 6 ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`/products/p${i + 1}.jpg`} alt={nm(p)} />
                 ) : (
                   <DefaultProductArt index={i} />
                 )}
                 <h3>{nm(p)}</h3>
                 <div className="price">{p[2].toLocaleString('ru')} ₸</div>
                 <div className="row" style={{ justifyContent: 'center' }}>
-                  <button className="btn" onClick={() => addToCart(i)}>
+                  <button className="btn" onClick={() => addToCart(i)} style={{ width: '100%' }}>
                     {tr('mAddC')}
                   </button>
-                  <label className="btn g" style={{ cursor: 'pointer', margin: 0 }}>
-                    {tr('mPhoto')}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      hidden
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) shrinkImage(file, (u) => setPhotos({ ...photos, [i]: u }));
-                      }}
-                    />
-                  </label>
                 </div>
-                {photos[i] && (
-                  <button
-                    className="btn g"
-                    style={{ marginTop: 6 }}
-                    onClick={() => {
-                      const next = { ...photos };
-                      delete next[i];
-                      setPhotos(next);
-                    }}
-                  >
-                    {tr('mRm')}
-                  </button>
-                )}
               </div>
             );
           })}

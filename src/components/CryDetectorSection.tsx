@@ -11,10 +11,13 @@ interface CryDetectorSectionProps {
   onAskAI: (prompt: string) => void;
 }
 
-interface CryReason {
+export interface CryReason {
   code: string;
   kk: string;
   ru: string;
+  risk: 'low' | 'medium' | 'high';
+  riskKk: string;
+  riskRu: string;
   promptKk: string;
   promptRu: string;
 }
@@ -24,6 +27,9 @@ const CRY_REASONS: CryReason[] = [
     code: 'hu',
     kk: 'Қарны ашты (hu)',
     ru: 'Проголодался (hu)',
+    risk: 'medium',
+    riskKk: 'Орташа риск — Тамақтандыру уақытын тексеріңіз',
+    riskRu: 'Средний риск — Проверьте время кормления',
     promptKk: 'Балам қарны ашқан сияқты жылап жатыр (hu). Не істеуім керек?',
     promptRu: 'Малыш плачет, похоже проголодался (hu). Что мне делать?',
   },
@@ -31,6 +37,9 @@ const CRY_REASONS: CryReason[] = [
     code: 'bp',
     kk: 'Іші ауырып тұр / Колик (bp)',
     ru: 'Болит животик / Колики (bp)',
+    risk: 'high',
+    riskKk: 'Жоғары риск — Қатты жайсыздық / Дәрігер бақылауы қажет болуы мүмкін',
+    riskRu: 'Высокий риск — Сильный дискомфорт / Может потребоваться врач',
     promptKk: 'Баламның іші ауырып / колик болып жылап жатқан сияқты (bp). Қалай көмектесемін?',
     promptRu: 'Похоже у малыша болит животик / колики (bp). Как помочь?',
   },
@@ -38,6 +47,9 @@ const CRY_REASONS: CryReason[] = [
     code: 'ti',
     kk: 'Ұйқысы келді (ti)',
     ru: 'Хочет спать (ti)',
+    risk: 'low',
+    riskKk: 'Төмен риск — Қалыпты жағдай, тыныш орта жасаңыз',
+    riskRu: 'Низкий риск — Нормально, создайте спокойную обстановку',
     promptKk: 'Нәрестенің ұйқысы келіп мазасызданып жылап жатыр (ti). Қалай тыныштандырамын?',
     promptRu: 'Малыш капризничает и плачет от усталости (ti). Как уложить?',
   },
@@ -45,6 +57,9 @@ const CRY_REASONS: CryReason[] = [
     code: 'dc',
     kk: 'Жайсыздық / Жөргек (dc)',
     ru: 'Дискомфорт / Подгузник (dc)',
+    risk: 'low',
+    riskKk: 'Төмен риск — Жөргегі мен киімін тексеріңіз',
+    riskRu: 'Низкий риск — Проверьте подгузник и одежду',
     promptKk: 'Балам жайсыздықтан жылап жатыр (dc). Нені тексеруім керек?',
     promptRu: 'Малыш плачет от дискомфорта (dc). Что проверить?',
   },
@@ -52,6 +67,9 @@ const CRY_REASONS: CryReason[] = [
     code: 'bu',
     kk: 'Кекіруі керек (bu)',
     ru: 'Нужно срыгнуть (bu)',
+    risk: 'medium',
+    riskKk: 'Орташа риск — Баланы тік күйде ұстаңыз',
+    riskRu: 'Средний риск — Подержите малыша столбиком',
     promptKk: 'Тамақтандырғаннан кейін балам кекіре алмай жылап жатыр (bu). Не істеймін?',
     promptRu: 'После кормления малыш плачет, нужно срыгнуть (bu). Что делать?',
   },
@@ -59,8 +77,11 @@ const CRY_REASONS: CryReason[] = [
     code: 'ch',
     kk: 'Ыстықтады / Тоңды (ch)',
     ru: 'Жарко / Холодно (ch)',
-    promptKk: 'Балам ыстықтап немесе тоңып жылап жатқан сияқты (ch). Қалай тексеремін?',
-    promptRu: 'Малыш плачет, возможно ему жарко или холодно (ch). Как проверить?',
+    risk: 'high',
+    riskKk: 'Жоғары риск — Дене қызуын (температура) өлшеңіз',
+    riskRu: 'Высокий риск — Измерьте температуру тела',
+    promptKk: 'Балам ыстықтап немесе тоңып жылап жатқан сияқты (ch). Температураны қалай тексеремін?',
+    promptRu: 'Малыш плачет, возможно ему жарко или холодно (ch). Как проверить температуру?',
   },
 ];
 
@@ -91,6 +112,8 @@ export default function CryDetectorSection({
   const [adultFiltered, setAdultFiltered] = useState(false);
   const [denMsg, setDenMsg] = useState('');
   const [lastPrompt, setLastPrompt] = useState('');
+  const [lastRisk, setLastRisk] = useState<{ level: 'low' | 'medium' | 'high'; text: string } | null>(null);
+  const [playingSample, setPlayingSample] = useState<number | null>(null);
 
   const acRef = useRef<AudioContext | null>(null);
   const anRef = useRef<AnalyserNode | null>(null);
@@ -240,6 +263,7 @@ export default function CryDetectorSection({
             const label = lang === 'kk' ? reason.kk : reason.ru;
             const prompt = lang === 'kk' ? reason.promptKk : reason.promptRu;
             setLastPrompt(prompt);
+            setLastRisk({ level: reason.risk, text: lang === 'kk' ? reason.riskKk : reason.riskRu });
             onRaiseCry(`mic (${Math.round(peakHz)} Hz)`, false, label, prompt);
           }
         } else {
@@ -338,11 +362,38 @@ export default function CryDetectorSection({
             const label = lang === 'kk' ? picked.kk : picked.ru;
             const prompt = lang === 'kk' ? picked.promptKk : picked.promptRu;
             setLastPrompt(prompt);
+            setLastRisk({ level: picked.risk, text: lang === 'kk' ? picked.riskKk : picked.riskRu });
             onRaiseCry('demo', true, label, prompt);
           }}
         >
           {tr('cDemo')}
         </button>
+        {[1, 2, 3, 4].map((num) => (
+          <button
+            key={num}
+            className="btn g"
+            style={{ fontSize: 12, padding: '8px 10px' }}
+            onClick={() => {
+              setPlayingSample(num);
+              const audio = new Audio(`/audio/cry${num}.mp3`);
+              audio.play().catch(() => {});
+              const picked = CRY_REASONS[(num - 1) % CRY_REASONS.length];
+              const label = lang === 'kk' ? picked.kk : picked.ru;
+              const prompt = lang === 'kk' ? picked.promptKk : picked.promptRu;
+              setLastPrompt(prompt);
+              setLastRisk({ level: picked.risk, text: lang === 'kk' ? picked.riskKk : picked.riskRu });
+              setCryPct(88);
+              setHarmPct(76);
+              setAdultPct(18);
+              setDetectedHz(445 + num * 25);
+              onRaiseCry(`audio #${num}`, true, label, prompt);
+              audio.onended = () => setPlayingSample(null);
+            }}
+          >
+            {playingSample === num ? '🔊 ' : '▶ '}
+            {lang === 'kk' ? `Сәби #${num}` : `Малыш #${num}`}
+          </button>
+        ))}
         <button
           className="btn b"
           onClick={() => {
@@ -358,8 +409,27 @@ export default function CryDetectorSection({
       </div>
 
       {cryActive && (
-        <div className="alert" style={{ display: 'block', margin: '12px 0 0' }}>
+        <div
+          className="alert"
+          style={{
+            display: 'block',
+            margin: '12px 0 0',
+            borderColor: lastRisk?.level === 'high' ? 'var(--bad)' : 'var(--pink)',
+            background: lastRisk?.level === 'high' ? '#FFE4E8' : 'var(--pink2)',
+          }}
+        >
           <div>{tr('cAl')}</div>
+          {lastRisk && (
+            <div
+              style={{
+                marginTop: 6,
+                fontSize: 13,
+                color: lastRisk.level === 'high' ? 'var(--bad)' : lastRisk.level === 'medium' ? '#92400e' : '#166534',
+              }}
+            >
+              {lastRisk.text}
+            </div>
+          )}
           {lastPrompt && (
             <button
               className="btn b"
